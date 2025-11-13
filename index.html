@@ -1,0 +1,71 @@
+<html>
+<head>
+<script type="text/javascript" src="//it-cdn.activity.bdash.works/recommend-script/bd-nybs2g/recommend_script.js"></script>
+<script type="text/javascript">
+  /**
+   * @param {BDR} bdr requestCommand内で生成したBDRオブジェクト
+   * @param {Array<Hash>} items レコメンド対象アイテム配列
+   */
+  function onSuccess(bdr, items) {
+    /* レコメンドアイテムをHTMLに整形する処理を記述 */
+    var target = document.getElementById(bdr.divId);
+    var html = target.innerHTML;
+    if (items.length > 0) {
+      for (var i = 0; i < items.length; i++) {
+        html += "<ul>";
+        var item = items[i];
+        for (var key in item) {
+          if (item.hasOwnProperty(key)) {
+            var value = item[key];
+            /* レコメンドをクリックしたかどうかを計測するために、URLに計測用パラメータを付与。'colum_XXX_XXX'にはサンプルコードに記載されているカラムIDを記載*/
+            var url = item['column_73_896'].indexOf('?') >= 0 ? item['column_73_896'] + '&' + item['click_param'] : item['column_73_896'] + '?' + item['click_param'];
+            html += "<li style='border-bottom:3px solid red;'><a href=" + url + ">" + key + ':' + value + "</a></li>";
+          }
+        }
+        html += "</ul>";
+      }
+    } else {
+      html = "<p>現在おすすめアイテムはありません。</p>";
+    }
+    target.innerHTML = html;
+  }
+
+  /*
+   * @param {BDR} bdr requestCommand内で生成したBDRオブジェクト
+   */
+  function onError(bdr) {
+    /* レコメンドアイテムの取得に失敗した場合の処理を記述 */
+    var target = document.getElementById(bdr.divId);
+    target.innerHTML = '<p>現在おすすめアイテムはありません。</p>';
+  }
+
+  /*
+   * @param {BDR} bdr requestCommand内で生成したBDRオブジェクト
+   */
+  function onTimeout(bdr) {
+    /* レコメンドアイテムの取得にタイムアウトした場合の処理を記述 */
+    var target = document.getElementById(bdr.divId);
+    target.innerHTML = '<p>現在おすすめアイテムはありません。</p>';
+  }
+
+  function requestRecommend () {
+    var bdr_15 = new BDR();
+    bdr_15.rid = 15;    // レコメンド施策ID;
+    bdr_15.dispCnt = 1;            // レコメンド表示件数
+    bdr_15.divId = 'recommendArea'; // レコメンドを表示するdiv要素のid
+    bdr_15.onSuccess = onSuccess;   // 上記で定義したコールバック関数名
+    bdr_15.onError = onError;       // 上記で定義したコールバック関数名(エラー時)
+    bdr_15.onTimeout = onTimeout;   // 上記で定義したコールバック関数名(タイムアウト時)
+    bdr_15.itemId = '';             // アイテムID
+    bdr_15.userId = '';             // ユーザーID
+    bdr_15.dfValues = [];           // 動的フィルタの値の配列
+    bdr_15.timeout = 10;            // タイムアウト時間(秒)
+    bdr_15.request();
+  }
+</script>
+</head>
+<body>
+<div id="recommendArea"></div>
+<script type="text/javascript">requestRecommend()</script><!-- divタグより後ろに記載 -->
+</body>
+</html>
